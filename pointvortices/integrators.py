@@ -5,6 +5,10 @@ from __future__ import annotations
 import numpy as np
 
 
+class NotConverged(RuntimeError):
+    pass
+
+
 def explicit_euler(f, z, h):
     return z + h * f(z)
 
@@ -17,11 +21,24 @@ def runge_kutta_4(f, z, h):
     return z + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4)
 
 
-INTEGRATORS = {"euler": explicit_euler, "rk4": runge_kutta_4}
-ORDER = {"euler": 1, "rk4": 4}
+def implicit_midpoint(f, z, h, tolerance=1e-15, max_iterations=80):
+    """z₊ = z + h f((z + z₊)/2), solved by fixed-point iteration.
+
+    Symplectic, time-reversible, and exact for every quadratic invariant."""
+    following = z + h * f(z)
+    for _ in range(max_iterations):
+        updated = z + h * f(0.5 * (z + following))
+        if np.max(np.abs(updated - following)) <= tolerance * (1 + np.max(np.abs(updated))):
+            return updated
+        following = updated
+    raise NotConverged(f"implicit midpoint did not converge with h = {h}")
 
 
-def integrate(f, z0, *, time_step, duration, method="rk4", on_step=None):
+INTEGRATORS = {"euler": explicit_euler, "rk4": runge_kutta_4, "midpoint": implicit_midpoint}
+ORDER = {"euler": 1, "rk4": 4, "midpoint": 2}
+
+
+def integrate(f, z0, *, time_step, duration, method="midpoint", on_step=None):
     """Advance z0 for `duration`, with a step that divides it exactly.
     Calls on_step(z, t) after every step and returns the final state."""
     step = INTEGRATORS[method]
