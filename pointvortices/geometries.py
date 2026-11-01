@@ -84,3 +84,95 @@ class FreePlane(Geometry):
 
     def green_gradient(self, x, y, sx, sy, layer=0, source_layer=0):
         return log_green_gradient(x - sx, y - sy)
+
+
+class HalfPlaneAboveWall(Geometry):
+    """Fluid in y > 0. Each vortex has an image of opposite circulation at its mirror point."""
+
+    kind = "wall"
+    name = "Half-plane above a wall"
+    symmetries = Symmetries(translation_x=True)
+    green_latex = (r"G=-\tfrac{1}{2\pi}\ln\dfrac{\lvert\mathbf x-\mathbf x'\rvert}{\lvert\mathbf x-\bar{\mathbf x}'\rvert},"
+                   r"\quad \bar{\mathbf x}'=(x',-y')")
+
+    def contains(self, x, y):
+        return np.asarray(y) > 0
+
+    def distance_to_boundary(self, x, y):
+        return np.asarray(y, dtype=float)
+
+    def green(self, x, y, sx, sy, layer=0, source_layer=0):
+        return log_green(x - sx, y - sy) - log_green(x - sx, y + sy)
+
+    def green_gradient(self, x, y, sx, sy, layer=0, source_layer=0):
+        direct_x, direct_y = log_green_gradient(x - sx, y - sy)
+        image_x, image_y = log_green_gradient(x - sx, y + sy)
+        return direct_x - image_x, direct_y - image_y
+
+    def regular_part_gradient(self, x, y, layer=0):
+        image_x, image_y = log_green_gradient(_zeros(x), 2 * y)
+        return -image_x, -image_y
+
+    def robin_function(self, x, y, layer=0):
+        return -log_green(_zeros(x), 2 * y)
+
+
+class CylinderExterior(Geometry):
+    """Fluid outside a cylinder of radius a at the origin, optionally in a uniform stream U.
+
+    Circle theorem: a vortex at z has an image of opposite circulation at the
+    inverse point a² z / |z|², and one of equal circulation at the centre.
+    """
+
+    kind = "cylinder"
+
+    def __init__(self, radius=1.0, free_stream_speed=0.0):
+        self.radius = radius
+        self.free_stream_speed = free_stream_speed
+        self.name = "Cylinder in a uniform stream" if free_stream_speed else "Outside a cylinder"
+        self.symmetries = Symmetries(rotation=free_stream_speed == 0)
+        self.green_latex = r"G=-\tfrac{1}{2\pi}\ln\dfrac{\lvert z-z'\rvert\,\lvert z\rvert}{\lvert z-a^2/\bar z'\rvert}"
+        if free_stream_speed:
+            self.green_latex += r",\quad \psi_\infty=U\,y\,\big(1-\tfrac{a^2}{r^2}\big)"
+
+    def inverse_point(self, x, y):
+        scale = self.radius**2 / (x * x + y * y)
+        return x * scale, y * scale
+
+    def contains(self, x, y):
+        return np.hypot(x, y) > self.radius
+
+    def distance_to_boundary(self, x, y):
+        return np.hypot(x, y) - self.radius
+
+    def green(self, x, y, sx, sy, layer=0, source_layer=0):
+        image_x, image_y = self.inverse_point(sx, sy)
+        return log_green(x - sx, y - sy) - log_green(x - image_x, y - image_y) + log_green(x, y)
+
+    def green_gradient(self, x, y, sx, sy, layer=0, source_layer=0):
+        image_x, image_y = self.inverse_point(sx, sy)
+        direct = log_green_gradient(x - sx, y - sy)
+        image = log_green_gradient(x - image_x, y - image_y)
+        centre = log_green_gradient(x, y)
+        return direct[0] - image[0] - centre[0], direct[1] - image[1] - centre[1]
+
+    def regular_part_gradient(self, x, y, layer=0):
+        image_x, image_y = self.inverse_point(x, y)
+        image = log_green_gradient(x - image_x, y - image_y)
+        centre = log_green_gradient(x, y)
+        return centre[0] - image[0], centre[1] - image[1]
+
+    def robin_function(self, x, y, layer=0):
+        image_x, image_y = self.inverse_point(x, y)
+        return log_green(x, y) - log_green(x - image_x, y - image_y)
+
+    def background_streamfunction(self, x, y):
+        return self.free_stream_speed * y * (1 - self.radius**2 / (x * x + y * y))
+
+    def background_velocity(self, x, y):
+        U, a2 = self.free_stream_speed, self.radius**2
+        r4 = (x * x + y * y) ** 2
+        return U * (1 - a2 * (x * x - y * y) / r4), -2 * U * a2 * x * y / r4
+
+    def to_dict(self):
+        return {"kind": self.kind, "radius": self.radius, "freeStreamSpeed": self.free_stream_speed}

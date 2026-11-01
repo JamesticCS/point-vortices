@@ -1,10 +1,10 @@
 """Point vortices in 2D ideal flow: geometries, integrators, invariants and stability."""
 
-from .geometries import FreePlane
+from .geometries import CylinderExterior, FreePlane, HalfPlaneAboveWall
 from .integrators import INTEGRATORS, integrate
 from .invariants import drift, invariants, protected_by_symmetry
 from .model import PointVortexModel
 
 __all__ = [
-    "FreePlane", "INTEGRATORS", "integrate", "drift", "invariants", "protected_by_symmetry", "PointVortexModel",
+    "CylinderExterior", "FreePlane", "HalfPlaneAboveWall", "INTEGRATORS", "integrate", "drift", "invariants", "protected_by_symmetry", "PointVortexModel",
 ]

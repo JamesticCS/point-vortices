@@ -1,12 +1,15 @@
 import numpy as np
 import pytest
 
-from pointvortices import FreePlane, PointVortexModel
+from pointvortices import CylinderExterior, FreePlane, HalfPlaneAboveWall, PointVortexModel
 
 TWO_PI = 2 * np.pi
 
 CASES = {
     "free plane": (FreePlane(), [1, -0.5, 2], [[0.3, 0.1], [-0.7, 0.4], [0.2, -0.9]], None),
+    "wall": (HalfPlaneAboveWall(), [1, -0.5, 2], [[0.3, 0.6], [-0.7, 1.4], [0.2, 0.9]], None),
+    "cylinder": (CylinderExterior(), [1, -0.5, 2], [[1.6, 0.1], [-0.7, 1.4], [0.2, -1.9]], None),
+    "cylinder in a stream": (CylinderExterior(free_stream_speed=0.8), [1, -0.5], [[1.6, 0.4], [-0.7, 1.4]], None),
 }
 
 
