@@ -154,7 +154,7 @@ class CylinderExterior(Geometry):
         direct = log_green_gradient(x - sx, y - sy)
         image = log_green_gradient(x - image_x, y - image_y)
         centre = log_green_gradient(x, y)
-        return direct[0] - image[0] - centre[0], direct[1] - image[1] - centre[1]
+        return direct[0] - image[0] + centre[0], direct[1] - image[1] + centre[1]
 
     def regular_part_gradient(self, x, y, layer=0):
         image_x, image_y = self.inverse_point(x, y)
