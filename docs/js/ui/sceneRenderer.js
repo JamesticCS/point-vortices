@@ -142,8 +142,8 @@ export class SceneRenderer {
     const shifts = view.periodicShifts(simulation.geometry);
 
     if (showTrails) {
-      context.lineWidth = 1.2;
-      context.globalAlpha = 0.3;
+      context.lineWidth = 1.4;
+      context.globalAlpha = 0.45;
       trails.forEach((trail, i) => {
         if (trail.length < 4) return;
         context.strokeStyle = simulation.model.circulations[i] > 0 ? colors.pos : colors.neg;
