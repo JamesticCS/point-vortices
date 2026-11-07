@@ -1,12 +1,14 @@
 import { FreePlane } from '../physics/geometries/freePlane.js';
 import { HalfPlaneAboveWall } from '../physics/geometries/wall.js';
 import { CylinderExterior } from '../physics/geometries/cylinder.js';
+import { PeriodicStrip } from '../physics/geometries/periodicStrip.js';
 
 export function geometryFromSpec(spec) {
   switch (spec.kind) {
     case 'free': return new FreePlane();
     case 'wall': return new HalfPlaneAboveWall();
     case 'cylinder': return new CylinderExterior({ radius: spec.radius, freeStreamSpeed: spec.freeStreamSpeed });
+    case 'periodic': return new PeriodicStrip({ period: spec.period });
     default: throw new Error(`unknown geometry ${spec.kind}`);
   }
 }

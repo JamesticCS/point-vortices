@@ -10,11 +10,16 @@ needs a change of frame.
 from __future__ import annotations
 
 import numpy as np
+from scipy.optimize import minimize_scalar
 
-from .geometries import FreePlane
+from .geometries import FreePlane, PeriodicStrip
 from .model import PointVortexModel
 
 TWO_PI = 2 * np.pi
+
+# von Kármán (1911): the street is neutrally stable only when cosh²(π b/a) = 2.
+KARMAN_ASPECT_RATIO = np.arccosh(np.sqrt(2)) / np.pi
+
 
 def jacobian(f, z, step=1e-6):
     """Central-difference Jacobian of f at z, for flat state vectors."""
@@ -61,3 +66,26 @@ def havelock_growth_rate(count):
     m = np.arange(1, count)
     k = m * (count - m)
     return float(np.sqrt(np.max(np.maximum(0, k * (k - 2 * (count - 1))))))
+
+
+def karman_street(aspect_ratio, vortices_per_row=8):
+    """Staggered rows −Γ above and +Γ below, spacing a = 1, periodic over the rows."""
+    k = np.arange(vortices_per_row)
+    upper = np.column_stack([k, np.full(vortices_per_row, aspect_ratio / 2)])
+    lower = np.column_stack([k + 0.5, np.full(vortices_per_row, -aspect_ratio / 2)])
+    positions = np.empty((2 * vortices_per_row, 2))
+    positions[0::2], positions[1::2] = upper, lower
+    circulations = np.tile([-TWO_PI, TWO_PI], vortices_per_row)
+    model = PointVortexModel(PeriodicStrip(period=vortices_per_row), circulations)
+    return model, positions
+
+
+def karman_growth_rate(aspect_ratio, vortices_per_row=8):
+    """Largest growth rate of the street, in units of Γ / a²."""
+    model, positions = karman_street(aspect_ratio, vortices_per_row)
+    return largest_growth_rate(model, positions) / TWO_PI
+
+
+def most_stable_aspect_ratio():
+    result = minimize_scalar(karman_growth_rate, bounds=(0.2, 0.36), method="bounded", options={"xatol": 1e-7})
+    return float(result.x)

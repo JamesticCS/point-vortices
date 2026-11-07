@@ -176,3 +176,34 @@ class CylinderExterior(Geometry):
 
     def to_dict(self):
         return {"kind": self.kind, "radius": self.radius, "freeStreamSpeed": self.free_stream_speed}
+
+
+class PeriodicStrip(Geometry):
+    """A plane repeating with period L in x: each vortex stands for an infinite row of copies."""
+
+    kind = "periodic"
+    name = "Periodic in x"
+    symmetries = Symmetries(translation_x=True, translation_y=True)
+    green_latex = r"G=-\tfrac{1}{4\pi}\ln\big(\cosh k\Delta y-\cos k\Delta x\big),\quad k=\tfrac{2\pi}{L}"
+
+    def __init__(self, period):
+        self.period = period
+        self.wavenumber = 2 * np.pi / period
+
+    def separation(self, x1, y1, x2, y2):
+        dx = x1 - x2
+        dx = dx - self.period * np.round(dx / self.period)
+        return np.hypot(dx, y1 - y2)
+
+    def green(self, x, y, sx, sy, layer=0, source_layer=0):
+        k = self.wavenumber
+        return -np.log(np.cosh(k * (y - sy)) - np.cos(k * (x - sx))) / FOUR_PI
+
+    def green_gradient(self, x, y, sx, sy, layer=0, source_layer=0):
+        k = self.wavenumber
+        dx, dy = x - sx, y - sy
+        scale = -k / (FOUR_PI * (np.cosh(k * dy) - np.cos(k * dx)))
+        return scale * np.sin(k * dx), scale * np.sinh(k * dy)
+
+    def to_dict(self):
+        return {"kind": self.kind, "period": self.period}
