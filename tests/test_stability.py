@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from pointvortices.stability import (KARMAN_ASPECT_RATIO, havelock_growth_rate, karman_growth_rate,
-                                     most_stable_aspect_ratio, polygon_growth_rate)
+from pointvortices.stability import (KARMAN_ASPECT_RATIO, foppl_equilibrium, havelock_growth_rate, karman_growth_rate,
+                                     largest_growth_rate, most_stable_aspect_ratio, polygon_growth_rate)
 
 # Degenerate zero modes (rigid rotation, translation) push finite-difference
 # eigenvalues about √ε ≈ 1e-4 off the imaginary axis.
@@ -26,3 +26,11 @@ def test_karman_street_is_most_stable_at_cosh_squared_equal_two():
     assert karman_growth_rate(KARMAN_ASPECT_RATIO) < NUMERICAL_ZERO
     assert karman_growth_rate(0.2) > 0.1
     assert karman_growth_rate(0.5) > 0.1
+
+
+@pytest.mark.parametrize("x", [1.5, 2.0, 3.0])
+def test_foppl_equilibria_lie_on_foppls_curve_and_are_unstable(x):
+    model, positions, y, _ = foppl_equilibrium(x=x)
+    r = np.hypot(x, y)
+    assert r - 1 / r == pytest.approx(2 * y, abs=1e-10)
+    assert largest_growth_rate(model, positions) > 0.1

@@ -10,9 +10,9 @@ needs a change of frame.
 from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import minimize_scalar
+from scipy.optimize import minimize_scalar, root
 
-from .geometries import FreePlane, PeriodicStrip
+from .geometries import CylinderExterior, FreePlane, PeriodicStrip
 from .model import PointVortexModel
 
 TWO_PI = 2 * np.pi
@@ -89,3 +89,22 @@ def karman_growth_rate(aspect_ratio, vortices_per_row=8):
 def most_stable_aspect_ratio():
     result = minimize_scalar(karman_growth_rate, bounds=(0.2, 0.36), method="bounded", options={"xatol": 1e-7})
     return float(result.x)
+
+
+def foppl_equilibrium(x=2.0, radius=1.0, free_stream_speed=1.0):
+    """A pair −Γ at (x, y), +Γ at (x, −y) held still behind a cylinder in a stream.
+    Given x, solve for the height y and circulation Γ."""
+    geometry = CylinderExterior(radius, free_stream_speed)
+
+    def velocity_of_upper_vortex(unknowns):
+        y, circulation = unknowns
+        model = PointVortexModel(geometry, [-circulation, circulation])
+        return model.velocities(np.array([[x, y], [x, -y]]))[0]
+
+    solution = root(velocity_of_upper_vortex, [0.6 * x - 0.5, 4 * x - 2], tol=1e-12)
+    if np.max(np.abs(solution.fun)) > 1e-10:
+        raise RuntimeError(f"no Föppl equilibrium found at x = {x}: {solution.message}")
+    y, circulation = solution.x
+    model = PointVortexModel(geometry, [-circulation, circulation])
+    positions = np.array([[x, y], [x, -y]])
+    return model, positions, float(y), float(circulation)
