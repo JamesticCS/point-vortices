@@ -13,8 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from scipy.special import k1
 
-from .geometries import CylinderExterior, FreePlane, HalfPlaneAboveWall, PeriodicStrip
+from .geometries import CylinderExterior, FreePlane, HalfPlaneAboveWall, PeriodicStrip, TwoLayerQuasiGeostrophic
 from .model import PointVortexModel
 from .stability import foppl_equilibrium, havelock_growth_rate, karman_growth_rate
 
@@ -81,6 +82,10 @@ def karman_street_vortices(aspect_ratio, vortices_per_row, strength, nudge):
 def cylinder_orbit_rate(r, strength=1.0, radius=1.0):
     """A lone vortex outside a cylinder circles it, carried by its image (clockwise for Γ > 0)."""
     return -strength * (r / (r * r - radius**2) - 1 / r) / r
+
+
+def heton_speed(separation, deformation_radius, strength=1.0):
+    return strength / 2 * (1 / separation - k1(separation / deformation_radius) / deformation_radius)
 
 
 def karman_street_speed(aspect_ratio, strength):
@@ -150,6 +155,13 @@ def all_presets():
                karman_street_vortices(0.6, street_period, street_strength, nudge), 2.2, 0.005, follow=True,
                note=rf"b/a=0.6:\ \sigma={karman_growth_rate(0.6):.3f}\,\Gamma/a^2>0 \Rightarrow \text{{unstable}}"),
 
+        Preset("heton", "Heton", "Two layers", TwoLayerQuasiGeostrophic(1.0),
+               [vortex(1, -0.5, 0, 0), vortex(-1, 0.5, 0, 1)], 2.4, 0.01, speed=2, follow=True,
+               note=r"U=\dfrac{\Gamma}{4\pi}\Big[\dfrac1d-\dfrac{1}{L_d}K_1\big(\tfrac{d}{L_d}\big)\Big]",
+               check={"kind": "translation", "label": "U", "exact": heton_speed(1.0, 1.0)}),
+        Preset("two-hetons", "Two hetons", "Two layers", TwoLayerQuasiGeostrophic(1.0),
+               [vortex(1, -0.5, -2, 0), vortex(-1, 0.5, -2, 1), vortex(1, 1, 2, 0), vortex(-1, 0, 2, 1)], 3.2, 0.01,
+               speed=2, note=r"\text{rings: lower layer}"),
     ]
 
 

@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from pointvortices import CylinderExterior, FreePlane, HalfPlaneAboveWall, PeriodicStrip, PointVortexModel
+from pointvortices import (CylinderExterior, FreePlane, HalfPlaneAboveWall, PeriodicStrip, PointVortexModel,
+                           TwoLayerQuasiGeostrophic)
 
 TWO_PI = 2 * np.pi
 
@@ -11,6 +12,7 @@ CASES = {
     "cylinder": (CylinderExterior(), [1, -0.5, 2], [[1.6, 0.1], [-0.7, 1.4], [0.2, -1.9]], None),
     "cylinder in a stream": (CylinderExterior(free_stream_speed=0.8), [1, -0.5], [[1.6, 0.4], [-0.7, 1.4]], None),
     "periodic strip": (PeriodicStrip(period=3), [1, -0.5, 2], [[0.3, 0.1], [-0.7, 0.4], [1.2, -0.9]], None),
+    "two layers": (TwoLayerQuasiGeostrophic(0.8), [1, -0.5, 2], [[0.3, 0.1], [-0.7, 0.4], [0.9, -0.9]], [0, 1, 1]),
 }
 
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.special import k0, k1
 
 FOUR_PI = 4 * np.pi
 
@@ -207,3 +208,35 @@ class PeriodicStrip(Geometry):
 
     def to_dict(self):
         return {"kind": self.kind, "period": self.period}
+
+
+class TwoLayerQuasiGeostrophic(Geometry):
+    """Two layers of equal depth in a rotating fluid, deformation radius L_d.
+
+    same layer:  G = −[ln r − K₀(r/L_d)] / 4π
+    other layer: G = −[ln r + K₀(r/L_d)] / 4π
+    """
+
+    kind = "two-layer"
+    name = "Two layers, rotating"
+    layer_count = 2
+    symmetries = Symmetries(translation_x=True, translation_y=True, rotation=True)
+    green_latex = r"G_{\text{same}/\text{other}}=-\tfrac{1}{4\pi}\big[\ln r\mp K_0(r/L_d)\big]"
+
+    def __init__(self, deformation_radius=1.0):
+        self.deformation_radius = deformation_radius
+
+    def green(self, x, y, sx, sy, layer=0, source_layer=0):
+        r = np.hypot(x - sx, y - sy)
+        sign = np.where(np.equal(layer, source_layer), -1.0, 1.0)
+        return -(np.log(r) + sign * k0(r / self.deformation_radius)) / FOUR_PI
+
+    def green_gradient(self, x, y, sx, sy, layer=0, source_layer=0):
+        dx, dy = x - sx, y - sy
+        r = np.hypot(dx, dy)
+        sign = np.where(np.equal(layer, source_layer), 1.0, -1.0)
+        radial = -(1 / r + sign * k1(r / self.deformation_radius) / self.deformation_radius) / FOUR_PI
+        return radial * dx / r, radial * dy / r
+
+    def to_dict(self):
+        return {"kind": self.kind, "deformationRadius": self.deformation_radius}

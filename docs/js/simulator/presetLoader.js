@@ -2,6 +2,7 @@ import { FreePlane } from '../physics/geometries/freePlane.js';
 import { HalfPlaneAboveWall } from '../physics/geometries/wall.js';
 import { CylinderExterior } from '../physics/geometries/cylinder.js';
 import { PeriodicStrip } from '../physics/geometries/periodicStrip.js';
+import { TwoLayerQuasiGeostrophic } from '../physics/geometries/twoLayer.js';
 
 // Presets are defined in Python (pointvortices/presets.py) and arrive as JSON.
 export function geometryFromSpec(spec) {
@@ -10,6 +11,7 @@ export function geometryFromSpec(spec) {
     case 'wall': return new HalfPlaneAboveWall();
     case 'cylinder': return new CylinderExterior({ radius: spec.radius, freeStreamSpeed: spec.freeStreamSpeed });
     case 'periodic': return new PeriodicStrip({ period: spec.period });
+    case 'two-layer': return new TwoLayerQuasiGeostrophic({ deformationRadius: spec.deformationRadius });
     default: throw new Error(`unknown geometry ${spec.kind}`);
   }
 }
