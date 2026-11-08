@@ -3,6 +3,7 @@ import { HalfPlaneAboveWall } from '../physics/geometries/wall.js';
 import { CylinderExterior } from '../physics/geometries/cylinder.js';
 import { PeriodicStrip } from '../physics/geometries/periodicStrip.js';
 
+// Presets are defined in Python (pointvortices/presets.py) and arrive as JSON.
 export function geometryFromSpec(spec) {
   switch (spec.kind) {
     case 'free': return new FreePlane();
