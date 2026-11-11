@@ -67,5 +67,76 @@
  </div>
 </section>
 
+<section class="band section">
+ <div class="wrap columns">
+  <div>
+   <h2>Model</h2>
+   <div class="equation display" data-tex="\Gamma_i\dot x_i=\frac{\partial H}{\partial y_i},\qquad \Gamma_i\dot y_i=-\frac{\partial H}{\partial x_i}"></div>
+   <div class="equation display" data-tex="H=\tfrac12\sum_{i\ne j}\Gamma_i\Gamma_j\,G(\mathbf x_i,\mathbf x_j)+\tfrac12\sum_i\Gamma_i^2\,g(\mathbf x_i,\mathbf x_i)"></div>
+   <p class="cap">Kirchhoff (1876); \(G\) is the geometry's Green's function and \(g\) its image part (Kirchhoff–Routh). The phase space is the plane itself: \(x_i\) and \(y_i\) are conjugate.</p>
+  </div>
+  <div>
+   <h2>Noether</h2>
+   <table class="data"><tbody>
+    <tr><td>time shift</td><td data-tex="H"></td></tr>
+    <tr><td>shift in \(x\)</td><td data-tex="Q=\textstyle\sum_i\Gamma_i y_i"></td></tr>
+    <tr><td>shift in \(y\)</td><td data-tex="P=\textstyle\sum_i\Gamma_i x_i"></td></tr>
+    <tr><td>rotation</td><td data-tex="I=\textstyle\sum_i\Gamma_i\lvert\mathbf x_i\rvert^2"></td></tr>
+   </tbody></table>
+   <p class="cap">\(H\), \(I\), \(P^2+Q^2\) commute, so \(N\le3\) is integrable. Walls and streams remove symmetries, and their invariants with them.</p>
+  </div>
+  <div>
+   <h2>Integrators</h2>
+   <table class="data"><thead><tr><th></th><th>Euler</th><th>RK4</th><th>Midpoint</th></tr></thead><tbody>
+    <tr><td>\(P,Q\) (linear)</td><td>exact</td><td>exact</td><td>exact</td></tr>
+    <tr><td>\(I\) (quadratic)</td><td>drifts</td><td>drifts</td><td>exact</td></tr>
+    <tr><td>\(H\)</td><td>drifts</td><td>drifts</td><td>bounded</td></tr>
+   </tbody></table>
+   <p class="cap">The implicit midpoint rule is symplectic: it conserves a modified \(\tilde H=H+O(h^2)\) exactly.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band section">
+ <div class="wrap">
+  <h2>Results</h2>
+  <div class="figures">
+   <figure><div class="figure" id="convergenceFigure"><canvas></canvas></div><figcaption>Error after one period of the co-rotating pair. Slopes 1, 2, 4.</figcaption></figure>
+   <figure><div class="figure" id="longTimeFigure"><canvas></canvas></div><figcaption>Three vortices to \(t=20\,000\), \(h=0.1\): RK4 drifts, midpoint stays bounded.</figcaption></figure>
+   <figure><div class="figure" id="ringFigure"><canvas></canvas></div><figcaption>Rings of \(N\) vortices: unstable from \(N=8\) (Thomson, Havelock).</figcaption></figure>
+   <figure><div class="figure" id="karmanFigure"><canvas></canvas></div><figcaption>Kármán street: neutral only at \(\cosh^2(\pi b/a)=2\), \(b/a=0.2806\).</figcaption></figure>
+   <figure><div class="figure" id="lyapunovFigure"><canvas></canvas></div><figcaption>Largest Lyapunov exponent: three vortices regular, four chaotic.</figcaption></figure>
+  </div>
+  <details>
+   <summary>Checks against closed-form results</summary>
+   <div class="scroll"><table class="data"><thead><tr><th>Configuration</th><th>Formula</th><th class="number">Exact</th><th class="number">Simulated</th><th class="number">Rel. error</th></tr></thead><tbody id="checks"></tbody></table></div>
+  </details>
+  <details>
+   <summary>Invariant drift by geometry</summary>
+   <div class="scroll"><table class="data"><thead><tr><th>Geometry</th><th class="number">H</th><th class="number">P</th><th class="number">Q</th><th class="number">I</th></tr></thead><tbody id="noether"></tbody></table></div>
+   <p class="cap">Midpoint rule, \(h=0.005\), \(t=10\). Bold: protected by a symmetry.</p>
+  </details>
+ </div>
+</section>
+
+<section class="band section">
+ <div class="wrap">
+  <h2>References</h2>
+  <ol class="references">
+   <li>G. Kirchhoff, <i>Vorlesungen über mathematische Physik: Mechanik</i>, 1876.</li>
+   <li>J. J. Thomson, <i>A Treatise on the Motion of Vortex Rings</i>, 1883; T. H. Havelock, <i>Phil. Mag.</i> 11 (1931) 617–633.</li>
+   <li>T. von Kármán, <i>Nachr. Ges. Wiss. Göttingen</i> (1911) 509–517.</li>
+   <li>L. Föppl, <i>Sitzungsber. Bayer. Akad. Wiss.</i> (1913) 1–17.</li>
+   <li>C. C. Lin, On the motion of vortices in two dimensions, <i>Proc. Natl. Acad. Sci.</i> 27 (1941) 570–577.</li>
+   <li>H. Aref, Motion of three vortices, <i>Phys. Fluids</i> 22 (1979) 393–400.</li>
+   <li>N. G. Hogg, H. M. Stommel, The heton, <i>Proc. R. Soc. Lond. A</i> 397 (1985) 1–20.</li>
+   <li>P. G. Saffman, <i>Vortex Dynamics</i>, Cambridge, 1992.</li>
+   <li>P. K. Newton, <i>The N-Vortex Problem</i>, Springer, 2001.</li>
+   <li>E. Hairer, C. Lubich, G. Wanner, <i>Geometric Numerical Integration</i>, Springer, 2006.</li>
+  </ol>
+  <footer>Physics, figures and tables are computed in Python (<code>pointvortices/</code>); the browser only animates.</footer>
+ </div>
+</section>
+
 </body>
 </html>
