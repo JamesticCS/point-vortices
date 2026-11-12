@@ -1,5 +1,6 @@
 import { Simulation } from './simulation.js';
 import { geometryFromSpec, groupPresets } from './presetLoader.js';
+import { LiveCheck } from './liveCheck.js';
 import { INTEGRATORS } from '../integrators/integrators.js';
 import { drift, invariantsExpectedToBeConserved } from '../physics/invariants.js';
 import { View } from '../ui/view.js';
@@ -86,7 +87,7 @@ export class SimulatorApp {
       button.setAttribute('aria-pressed', String(button.dataset.preset === preset.id));
     }
     this.mathCard.show(preset);
-    this.liveCheck = null;
+    this.liveCheck = preset.check?.kind ? new LiveCheck(preset.check) : null;
     this.markProtectedRows();
     this.restartRun();
   }

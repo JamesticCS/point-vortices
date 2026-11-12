@@ -1,4 +1,5 @@
 import { SimulatorApp } from './simulator/simulatorApp.js';
+import { MathCard } from './ui/mathCard.js';
 import { readThemeColors, onThemeChange } from './ui/theme.js';
 import { linePlot } from './figures/linePlot.js';
 import { convergenceFigure, karmanFigure, longTimeFigure, lyapunovFigure, ringFigure } from './figures/figureSpecs.js';
@@ -75,7 +76,18 @@ async function main() {
   let colors = readThemeColors();
   const getColors = () => colors;
 
-  const mathCard = { show() {}, showMeasured() {}, hideCheck() {} };
+  const mathCard = new MathCard({
+    geometryName: byId('geometryName'),
+    green: byId('greenFormula'),
+    conserved: byId('conserved'),
+    presetName: byId('presetName'),
+    noteRow: byId('noteRow'),
+    note: byId('presetNote'),
+    checkRow: byId('checkRow'),
+    checkLabel: byId('checkLabel'),
+    checkExact: byId('checkExact'),
+    checkMeasured: byId('checkMeasured'),
+  }, renderMath);
   const simulator = new SimulatorApp(page, { presets: data.presets, colors, mathCard });
   simulator.start();
 
