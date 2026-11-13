@@ -23,8 +23,10 @@ export class DriftChart {
     const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    canvas.width = width * pixelRatio;
-    canvas.height = height * pixelRatio;
+    if (canvas.width !== width * pixelRatio || canvas.height !== height * pixelRatio) {
+      canvas.width = width * pixelRatio;
+      canvas.height = height * pixelRatio;
+    }
     const context = canvas.getContext('2d');
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.clearRect(0, 0, width, height);

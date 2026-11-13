@@ -249,6 +249,7 @@ export class SimulatorApp {
   resize() {
     const width = this.page.stage.clientWidth;
     const height = this.page.stage.clientHeight;
+    if (width === this.view.width && height === this.view.height) return;
     this.renderer.resize(width, height);
     if (this.simulation) this.tracers.scatter(this.view, this.simulation.geometry);
     this.driftChart.draw(this.colors);
