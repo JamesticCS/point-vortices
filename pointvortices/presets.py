@@ -123,8 +123,8 @@ def all_presets():
                [vortex(-2, -1, 0), vortex(-2, 1, 0), vortex(1, 1, -np.sqrt(2))], 2.3, 0.0005, speed=0.25,
                note=r"\textstyle\sum_{i<j}\Gamma_i\Gamma_j=0,\ \ \sum_{i<j}\Gamma_i\Gamma_j r_{ij}^2=0 \Rightarrow r_{ij}^2 \text{ linear in } t",
                check={"kind": "collapse", "label": "t_c", "exact": 3 / np.sqrt(2)}),
-        Preset("cloud", "Cloud of 24", "Unbounded plane", FreePlane(), random_cloud(24, False, 7), 2.6, 0.002),
-        Preset("mixed", "Mixed 24", "Unbounded plane", FreePlane(), random_cloud(24, True, 17), 2.6, 0.002),
+        Preset("cloud", "Cloud of 24", "Unbounded plane", FreePlane(), random_cloud(24, False, 58), 2.6, 0.002),
+        Preset("mixed", "Mixed 24", "Unbounded plane", FreePlane(), random_cloud(24, True, 8), 2.6, 0.002),
 
         Preset("wall-single", "Vortex by a wall", "Wall", HalfPlaneAboveWall(), [vortex(1, 0, 1)], 2.4, 0.01,
                view_center=(0, 1.6), follow=True, note=r"U=\dfrac{\Gamma}{4\pi h}",
