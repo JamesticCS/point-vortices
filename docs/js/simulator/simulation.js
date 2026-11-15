@@ -77,7 +77,7 @@ export class Simulation {
     this.time += this.timeStep;
     if (!converged) {
       this.stopReason = { kind: 'no-convergence', time: this.time };
-    } else if (this.closestApproach() < CLOSE_ENCOUNTER_DISTANCE) {
+    } else if (!(this.closestApproach() >= CLOSE_ENCOUNTER_DISTANCE)) {
       this.stopReason = { kind: 'close-encounter', time: this.time };
     }
     return !this.stopReason;

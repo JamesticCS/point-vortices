@@ -110,6 +110,7 @@ export class SimulatorApp {
     this.simulation.restartMeasurement();
     this.trails = Array.from({ length: this.simulation.count }, () => []);
     this.lastTrailSample = 0;
+    this.unsimulatedTime = 0;
     this.driftChart.clear();
     this.liveCheck?.reset(this.simulation);
     this.mathCard.showMeasured(null);
@@ -270,13 +271,15 @@ export class SimulatorApp {
 
   advance(duration) {
     const { simulation } = this;
-    const targetTime = simulation.time + duration;
+    this.unsimulatedTime += duration;
     let steps = 0;
-    while (simulation.time + simulation.timeStep <= targetTime && steps < MAX_STEPS_PER_FRAME) {
+    while (this.unsimulatedTime >= simulation.timeStep && steps < MAX_STEPS_PER_FRAME) {
       if (!simulation.step()) break;
+      this.unsimulatedTime -= simulation.timeStep;
       steps += 1;
       if (simulation.time - this.lastTrailSample >= TRAIL_SAMPLE_INTERVAL) this.sampleTrails();
     }
+    if (steps === MAX_STEPS_PER_FRAME) this.unsimulatedTime = 0;
     const velocityAt = (x, y) => simulation.model.fluidVelocity(x, y, simulation.positions, { smoothingRadius: TRACER_SMOOTHING_RADIUS });
     this.tracers.advance(Math.min(duration, 0.2), velocityAt, this.view, simulation.geometry);
     if (this.liveCheck) this.mathCard.showMeasured(this.liveCheck.measure(simulation));
