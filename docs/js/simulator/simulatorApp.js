@@ -45,7 +45,7 @@ export class SimulatorApp {
     this.resize();
     new ResizeObserver(() => this.resize()).observe(page.stage);
     this.loadPreset(presets[0]);
-    this.setRenderMode(this.fluid ? 'fluid' : 'particles');
+    this.setRenderMode('particles');
   }
 
   setColors(colors) {
