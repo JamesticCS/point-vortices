@@ -10,11 +10,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="styles/page.css">
-<link rel="preload" href="data/site-data.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles/page.css?v=d4674bbf38">
+<link rel="preload" id="siteData" href="data/site-data.json?v=dc23c8031b" as="fetch" crossorigin>
 <script defer id="katexScript" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer id="autoRenderScript" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<script type="importmap">
+{
+ "imports": {
+  "./js/figures/figureSpecs.js": "./js/figures/figureSpecs.js?v=29463c0612",
+  "./js/figures/linePlot.js": "./js/figures/linePlot.js?v=c2648dd455",
+  "./js/figures/tables.js": "./js/figures/tables.js?v=101c85673f",
+  "./js/integrators/integrators.js": "./js/integrators/integrators.js?v=1cf7385171",
+  "./js/main.js": "./js/main.js?v=308fe73e33",
+  "./js/math/besselK.js": "./js/math/besselK.js?v=91f8ccdd30",
+  "./js/physics/geometries/cylinder.js": "./js/physics/geometries/cylinder.js?v=529ad0b1bf",
+  "./js/physics/geometries/freePlane.js": "./js/physics/geometries/freePlane.js?v=b64b285c39",
+  "./js/physics/geometries/geometry.js": "./js/physics/geometries/geometry.js?v=7c2884a62d",
+  "./js/physics/geometries/periodicStrip.js": "./js/physics/geometries/periodicStrip.js?v=33a76971e0",
+  "./js/physics/geometries/twoLayer.js": "./js/physics/geometries/twoLayer.js?v=ac0a015f17",
+  "./js/physics/geometries/wall.js": "./js/physics/geometries/wall.js?v=d1f82a6757",
+  "./js/physics/invariants.js": "./js/physics/invariants.js?v=c9e432bd7b",
+  "./js/physics/pointVortexModel.js": "./js/physics/pointVortexModel.js?v=ee611ce2ee",
+  "./js/simulator/liveCheck.js": "./js/simulator/liveCheck.js?v=1630a65544",
+  "./js/simulator/presetLoader.js": "./js/simulator/presetLoader.js?v=c662afe0ec",
+  "./js/simulator/simulation.js": "./js/simulator/simulation.js?v=8b9fb61615",
+  "./js/simulator/simulatorApp.js": "./js/simulator/simulatorApp.js?v=02939342bd",
+  "./js/ui/contours.js": "./js/ui/contours.js?v=59ce71f37a",
+  "./js/ui/driftChart.js": "./js/ui/driftChart.js?v=8aec7bfb65",
+  "./js/ui/fluidRenderer.js": "./js/ui/fluidRenderer.js?v=634a840064",
+  "./js/ui/fluidShaders.js": "./js/ui/fluidShaders.js?v=d80f1a8d7e",
+  "./js/ui/format.js": "./js/ui/format.js?v=ad2ae50454",
+  "./js/ui/mathCard.js": "./js/ui/mathCard.js?v=90afb67d38",
+  "./js/ui/sceneRenderer.js": "./js/ui/sceneRenderer.js?v=28cbc70332",
+  "./js/ui/theme.js": "./js/ui/theme.js?v=2253b41a79",
+  "./js/ui/tracers.js": "./js/ui/tracers.js?v=4859c44f94",
+  "./js/ui/view.js": "./js/ui/view.js?v=bd353802a4"
+ }
+}
+</script>
+<script type="module" src="js/main.js?v=308fe73e33"></script>
 </head>
 <body>
 

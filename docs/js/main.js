@@ -74,7 +74,7 @@ function drawWhenVisible(figures, getColors) {
 }
 
 async function main() {
-  const [data] = await Promise.all([fetch('data/site-data.json').then(response => response.json()), katexReady]);
+  const [data] = await Promise.all([fetch(byId('siteData').href).then(response => response.json()), katexReady]);
   let colors = readThemeColors();
   const getColors = () => colors;
 
