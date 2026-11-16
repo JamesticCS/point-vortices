@@ -32,11 +32,11 @@
  <div class="wrap lab">
   <div>
    <div class="stage" id="stage">
-    <canvas id="backgroundCanvas"></canvas><canvas id="tracerCanvas"></canvas><canvas id="vortexCanvas"></canvas>
+    <canvas id="fluidCanvas"></canvas><canvas id="backgroundCanvas"></canvas><canvas id="tracerCanvas"></canvas><canvas id="vortexCanvas"></canvas>
     <div class="hud" id="hud"></div>
     <div class="message" id="message" hidden></div>
    </div>
-   <div class="hint">Click to add a vortex · drag to move · double-click to remove. <span class="pos">Red</span> counterclockwise, <span class="neg">blue</span> clockwise; rings are the lower layer, dashed circles are images.</div>
+   <div class="hint">Click to add a vortex · drag to move · double-click to remove. <span class="pos">Red</span> counterclockwise, <span class="neg">blue</span> clockwise, and each sheds ink of its colour; rings are the lower layer, dashed circles are images.</div>
    <div class="math-card">
     <div class="math-row"><span class="math-label" id="geometryName"></span><span id="greenFormula"></span></div>
     <div class="math-row"><span class="math-label">Conserved</span><span id="conserved"></span></div>
@@ -46,6 +46,8 @@
    </div>
   </div>
   <aside class="panel" aria-label="Simulation controls">
+   <div><div class="label">View</div>
+    <div class="segmented two" id="renderModes"><button data-mode="fluid">Fluid</button><button data-mode="particles">Particles</button></div></div>
    <div><div class="label">Configuration</div><div id="presets"></div></div>
    <div><div class="label">Integrator</div>
     <div class="segmented" id="integrators">

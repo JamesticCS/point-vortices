@@ -7,6 +7,7 @@ import { View } from '../ui/view.js';
 import { Tracers } from '../ui/tracers.js';
 import { SceneRenderer } from '../ui/sceneRenderer.js';
 import { DriftChart } from '../ui/driftChart.js';
+import { FluidRenderer } from '../ui/fluidRenderer.js';
 import { formatFixed, formatScientific, formatStrength, formatTimeStep } from '../ui/format.js';
 
 const TWO_PI = 2 * Math.PI;
@@ -32,6 +33,8 @@ export class SimulatorApp {
       this.view,
     );
     this.driftChart = new DriftChart(page.driftCanvas);
+    this.fluid = createFluidRenderer(page.fluidCanvas);
+    this.simulatedThisFrame = 0;
     this.running = true;
     this.speed = 1;
     this.frame = 0;
@@ -42,11 +45,29 @@ export class SimulatorApp {
     this.resize();
     new ResizeObserver(() => this.resize()).observe(page.stage);
     this.loadPreset(presets[0]);
+    this.setRenderMode(this.fluid ? 'fluid' : 'particles');
   }
 
   setColors(colors) {
     this.colors = colors;
     this.driftChart.draw(colors);
+    this.fluid?.restart();
+  }
+
+  // "Fluid" shows dye carried by the flow; "Particles" shows tracers, trails and the grid.
+  setRenderMode(mode) {
+    const { page } = this;
+    this.renderMode = mode;
+    for (const button of page.renderModes.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      if (button.dataset.mode === 'fluid') button.hidden = !this.fluid;
+    }
+    const fluid = mode === 'fluid';
+    page.fluidCanvas.hidden = !fluid;
+    page.showTracers.disabled = fluid;
+    page.showTrails.disabled = fluid;
+    this.fluid?.restart();
+    this.renderer.clearTracers();
   }
 
   // ---- presets and controls ----
@@ -116,6 +137,7 @@ export class SimulatorApp {
     this.mathCard.showMeasured(null);
     this.tracers.scatter(this.view, this.simulation.geometry);
     this.renderer.clearTracers();
+    this.fluid?.restart();
     this.page.message.hidden = true;
     this.updateLabels();
   }
@@ -152,6 +174,10 @@ export class SimulatorApp {
       this.restartRun();
     });
     page.showTracers.addEventListener('change', () => this.renderer.clearTracers());
+    page.renderModes.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (button) this.setRenderMode(button.dataset.mode);
+    });
   }
 
   get newVortexStrength() {
@@ -252,6 +278,7 @@ export class SimulatorApp {
     const height = this.page.stage.clientHeight;
     if (width === this.view.width && height === this.view.height) return;
     this.renderer.resize(width, height);
+    this.fluid?.resize(width, height);
     if (this.simulation) this.tracers.scatter(this.view, this.simulation.geometry);
     this.driftChart.draw(this.colors);
   }
@@ -271,6 +298,7 @@ export class SimulatorApp {
 
   advance(duration) {
     const { simulation } = this;
+    const startTime = simulation.time;
     this.unsimulatedTime += duration;
     let steps = 0;
     while (this.unsimulatedTime >= simulation.timeStep && steps < MAX_STEPS_PER_FRAME) {
@@ -280,8 +308,11 @@ export class SimulatorApp {
       if (simulation.time - this.lastTrailSample >= TRAIL_SAMPLE_INTERVAL) this.sampleTrails();
     }
     if (steps === MAX_STEPS_PER_FRAME) this.unsimulatedTime = 0;
-    const velocityAt = (x, y) => simulation.model.fluidVelocity(x, y, simulation.positions, { smoothingRadius: TRACER_SMOOTHING_RADIUS });
-    this.tracers.advance(Math.min(duration, 0.2), velocityAt, this.view, simulation.geometry);
+    this.simulatedThisFrame += simulation.time - startTime;
+    if (this.renderMode === 'particles') {
+      const velocityAt = (x, y) => simulation.model.fluidVelocity(x, y, simulation.positions, { smoothingRadius: TRACER_SMOOTHING_RADIUS });
+      this.tracers.advance(Math.min(duration, 0.2), velocityAt, this.view, simulation.geometry);
+    }
     if (this.liveCheck) this.mathCard.showMeasured(this.liveCheck.measure(simulation));
     if (simulation.stopReason) this.showStopMessage();
     if (this.page.follow.checked) this.followVortices();
@@ -325,12 +356,19 @@ export class SimulatorApp {
 
   draw() {
     const { page, simulation, colors } = this;
-    this.renderer.drawBackground(simulation, colors, { showStreamlines: page.showStreamlines.checked });
-    if (page.showTracers.checked) this.renderer.drawTracers(this.tracers, colors, { leaveStreaks: !page.follow.checked });
-    else this.renderer.clearTracers();
+    const fluidView = this.renderMode === 'fluid';
+    if (fluidView) this.fluid.render(simulation, this.view, this.simulatedThisFrame, colors);
+    this.simulatedThisFrame = 0;
+    this.renderer.drawBackground(simulation, colors, { showGrid: !fluidView, showStreamlines: page.showStreamlines.checked });
+    if (!fluidView && page.showTracers.checked) {
+      this.renderer.drawTracers(this.tracers, colors, { leaveStreaks: !page.follow.checked });
+    } else {
+      this.renderer.clearTracers();
+    }
     this.renderer.drawVortices(simulation, this.trails, colors, {
-      showTrails: page.showTrails.checked,
+      showTrails: !fluidView && page.showTrails.checked,
       showImages: page.showImages.checked,
+      outlined: fluidView,
     });
     const integratorLabel = INTEGRATORS[simulation.integratorName].label;
     page.hud.textContent = `t = ${simulation.time.toFixed(2)} · N = ${simulation.count} · ${integratorLabel}, h = ${formatTimeStep(simulation.timeStep)}`;
@@ -353,5 +391,15 @@ export class SimulatorApp {
       invariantCells[key].drift.textContent = formatScientific(drift(now[key], start[key]));
     }
     invariantCells.total.value.textContent = formatFixed(now.totalCirculation / TWO_PI);
+  }
+}
+
+function createFluidRenderer(canvas) {
+  if (!FluidRenderer.isSupported()) return null;
+  try {
+    return new FluidRenderer(canvas);
+  } catch (error) {
+    console.warn('Fluid view unavailable:', error);
+    return null;
   }
 }

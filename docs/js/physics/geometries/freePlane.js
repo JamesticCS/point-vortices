@@ -1,6 +1,7 @@
 import { Geometry, logarithmicGreen, logarithmicGreenGradient } from './geometry.js';
 
 export class FreePlane extends Geometry {
+  kind = 'free';
   name = 'Unbounded plane';
   symmetries = { translationX: true, translationY: true, rotation: true };
 

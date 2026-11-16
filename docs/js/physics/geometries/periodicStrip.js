@@ -5,6 +5,7 @@ const FOUR_PI = 4 * Math.PI;
 // A plane that repeats with period L in x: each vortex stands for an infinite
 // row of copies, and the row sums to G = −ln(cosh k Δy − cos k Δx) / 4π, k = 2π/L.
 export class PeriodicStrip extends Geometry {
+  kind = 'periodic';
   name = 'Periodic in x';
   symmetries = { translationX: true, translationY: true, rotation: false };
   boundary = { kind: 'periodic' };

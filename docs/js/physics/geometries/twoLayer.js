@@ -9,6 +9,7 @@ const FOUR_PI = 4 * Math.PI;
 //   same layer:   G = −[ln r − K₀(r/L_d)] / 4π
 //   other layer:  G = −[ln r + K₀(r/L_d)] / 4π
 export class TwoLayerQuasiGeostrophic extends Geometry {
+  kind = 'two-layer';
   name = 'Two layers, rotating';
   layerCount = 2;
   symmetries = { translationX: true, translationY: true, rotation: true };

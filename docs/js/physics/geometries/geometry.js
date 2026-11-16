@@ -9,6 +9,7 @@
 // G must be symmetric, G(a, b) = G(b, a), for the motion to be Hamiltonian.
 
 export class Geometry {
+  kind = '';
   name = '';
   layerCount = 1;
   symmetries = { translationX: false, translationY: false, rotation: false };

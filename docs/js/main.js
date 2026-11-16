@@ -10,6 +10,8 @@ const whenIdle = window.requestIdleCallback ?? (callback => setTimeout(callback,
 
 const page = {
   stage: byId('stage'),
+  fluidCanvas: byId('fluidCanvas'),
+  renderModes: byId('renderModes'),
   backgroundCanvas: byId('backgroundCanvas'),
   tracerCanvas: byId('tracerCanvas'),
   vortexCanvas: byId('vortexCanvas'),

@@ -3,6 +3,7 @@ import { Geometry, logarithmicGreen, logarithmicGreenGradient } from './geometry
 // Fluid in y > 0 above a straight wall. Each vortex has an image of opposite
 // circulation at its mirror point, which makes the wall a streamline.
 export class HalfPlaneAboveWall extends Geometry {
+  kind = 'wall';
   name = 'Half-plane above a wall';
   symmetries = { translationX: true, translationY: false, rotation: false };
   boundary = { kind: 'wall' };

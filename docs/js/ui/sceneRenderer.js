@@ -32,10 +32,10 @@ export class SceneRenderer {
     this.tracerLayer.clearRect(0, 0, this.view.width, this.view.height);
   }
 
-  drawBackground(simulation, colors, { showStreamlines }) {
+  drawBackground(simulation, colors, { showGrid, showStreamlines }) {
     const context = this.background;
     context.clearRect(0, 0, this.view.width, this.view.height);
-    this.drawGrid(colors);
+    if (showGrid) this.drawGrid(colors);
     if (showStreamlines && simulation.count) this.drawStreamlines(simulation, colors);
     this.drawBoundary(simulation.geometry, colors);
   }
@@ -135,7 +135,7 @@ export class SceneRenderer {
     context.globalAlpha = 1;
   }
 
-  drawVortices(simulation, trails, colors, { showTrails, showImages }) {
+  drawVortices(simulation, trails, colors, { showTrails, showImages, outlined = false }) {
     const { view } = this;
     const context = this.vortexLayer;
     context.clearRect(0, 0, view.width, view.height);
@@ -177,7 +177,7 @@ export class SceneRenderer {
     for (const shift of shifts) {
       simulation.vortices.forEach(vortex => {
         const [px, py] = view.toScreen(vortex.x + shift, vortex.y);
-        if (view.isOnScreen(px, py)) drawVortexMarker(context, px, py, vortex, colors);
+        if (view.isOnScreen(px, py)) drawVortexMarker(context, px, py, vortex, colors, outlined);
       });
     }
   }
@@ -186,10 +186,18 @@ export class SceneRenderer {
 const markerRadius = circulation => 4 + 3 * Math.sqrt(Math.abs(circulation / TWO_PI));
 
 // A filled dot (upper layer) or ring (lower layer), with an arc arrow showing the sense of rotation.
-function drawVortexMarker(context, px, py, vortex, colors) {
+// Outlined markers stand out against their own ink in the fluid view.
+function drawVortexMarker(context, px, py, vortex, colors, outlined) {
   const counterclockwise = vortex.circulation > 0;
   const color = counterclockwise ? colors.pos : colors.neg;
   const radius = markerRadius(vortex.circulation);
+  if (outlined) {
+    context.strokeStyle = colors.ink;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(px, py, radius + 1, 0, TWO_PI);
+    context.stroke();
+  }
   context.fillStyle = color;
   context.strokeStyle = color;
   context.lineWidth = 1.6;

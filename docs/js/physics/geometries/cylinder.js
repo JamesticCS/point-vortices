@@ -5,6 +5,7 @@ import { Geometry, logarithmicGreen, logarithmicGreenGradient } from './geometry
 // z has an image of opposite circulation at the inverse point a² z / |z|², and
 // one of equal circulation at the centre, so the cylinder carries no net circulation.
 export class CylinderExterior extends Geometry {
+  kind = 'cylinder';
   boundary = { kind: 'circle' };
 
   constructor({ radius = 1, freeStreamSpeed = 0 } = {}) {
